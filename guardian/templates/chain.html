@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Guardian Chain</title>
+<style>
+  :root {
+    --ink: #0e1419;
+    --ink-2: #161d24;
+    --paper: #f1ebe0;
+    --paper-dim: #c8c1b4;
+    --muted: #7a7468;
+    --accent: #d97842;
+    --sage: #6b9080;
+    --gate: #e8c87a;
+    --danger: #c8553d;
+    --rule: #2a323b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    padding: 40px;
+    line-height: 1.5;
+  }
+  header {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 16px;
+    margin-bottom: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .brand { font-family: Georgia, serif; font-size: 28px; }
+  .brand .accent { color: var(--accent); font-style: italic; }
+  nav a {
+    color: var(--paper-dim);
+    text-decoration: none;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-left: 24px;
+  }
+  nav a:hover { color: var(--accent); }
+
+  .timeline {
+    position: relative;
+    margin-top: 24px;
+    padding-left: 24px;
+    border-left: 1px solid var(--rule);
+  }
+  .node {
+    position: relative;
+    margin-bottom: 28px;
+    padding-left: 24px;
+  }
+  .node::before {
+    content: "";
+    position: absolute;
+    left: -32px;
+    top: 8px;
+    width: 12px;
+    height: 12px;
+    background: var(--sage);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+  }
+  .node.revoked::before { background: var(--danger); }
+
+  .when {
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+  .what {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    color: var(--paper);
+    margin-bottom: 6px;
+  }
+  .what em { color: var(--accent); font-style: italic; }
+  .who {
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 12px;
+    color: var(--paper-dim);
+  }
+  .who .approver { color: var(--gate); }
+  .jti {
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .status-revoked {
+    display: inline-block;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 9px;
+    color: var(--danger);
+    background: rgba(200,85,61,0.12);
+    padding: 2px 8px;
+    margin-left: 8px;
+    letter-spacing: 0.15em;
+  }
+  .status-executed {
+    display: inline-block;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 9px;
+    color: var(--sage);
+    background: rgba(107,144,128,0.12);
+    padding: 2px 8px;
+    margin-left: 8px;
+    letter-spacing: 0.15em;
+  }
+  .empty {
+    color: var(--muted);
+    font-family: Georgia, serif;
+    font-style: italic;
+    padding: 40px 0;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Guardian <span class="accent">Chain</span></div>
+  <nav>
+    <a href="/">PENDING</a>
+    <a href="/chain">CHAIN</a>
+  </nav>
+</header>
+
+{% if receipts %}
+  <div class="timeline">
+    {% for rec in receipts %}
+      <div class="node {% if rec.revoked_at %}revoked{% endif %}">
+        <div class="when">RCPT · iat {{ rec.payload.iat }}</div>
+        <div class="what">
+          <em>{{ rec.payload.context.intent }}</em>
+          {% if rec.revoked_at %}<span class="status-revoked">REVOKED</span>{% endif %}
+          {% if rec.executed_at %}<span class="status-executed">EXECUTED</span>{% endif %}
+        </div>
+        <div class="who">
+          {{ rec.payload.sub.agent_id }} → {{ rec.payload.act.tool }}
+          {% if rec.payload.approver %}
+            · approved by <span class="approver">{{ rec.payload.approver.principal }}</span>
+          {% endif %}
+        </div>
+        <div class="jti">{{ rec.jti }} · params_hash {{ rec.payload.act.params_hash[:32] }}…</div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">No receipts yet. Run the demo to populate the chain.</div>
+{% endif %}
+
+</body>
+</html>
